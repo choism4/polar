@@ -39928,6 +39928,11 @@ export interface components {
       generations: components['schemas']['SubscriptionBillingIntervalGeneration'][]
     }
     /**
+     * SubscriptionBillingPeriodProrationBehavior
+     * @enum {string}
+     */
+    SubscriptionBillingPeriodProrationBehavior: 'none' | 'prorate' | 'invoice'
+    /**
      * SubscriptionBillingPeriodUpdatedEvent
      * @description An event created by Polar when a subscription billing period is updated.
      */
@@ -42159,15 +42164,16 @@ export interface components {
        */
       current_billing_period_end: string
       /**
-       * Proration Behavior
-       * @description Prorate the price of the current period for the days removed or added. If not provided, the change isn't billed.
+       * @description Determine how to bill the days removed from or added to the current period.
        *
+       *     - `none`: the change isn't billed.
        *     - `prorate`: removed days are credited and added days are charged on the next invoice.
        *     - `invoice`: added days are invoiced immediately. Removed days are still credited on the next invoice.
        *
-       *     Not applied to a subscription that is trialing or set to cancel at the end of the period.
+       *     Always `none` for a subscription that is trialing or set to cancel at the end of the period.
+       * @default none
        */
-      proration_behavior?: ('invoice' | 'prorate') | null
+      proration_behavior: components['schemas']['SubscriptionBillingPeriodProrationBehavior']
     }
     /** SubscriptionUpdateClear */
     SubscriptionUpdateClear: {
@@ -79125,6 +79131,9 @@ export const stripeAccountCountryValues: ReadonlyArray<
 export const subTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>['schemas']['SubType']
 > = ['user', 'organization']
+export const subscriptionBillingPeriodProrationBehaviorValues: ReadonlyArray<
+  FlattenedDeepRequired<components>['schemas']['SubscriptionBillingPeriodProrationBehavior']
+> = ['none', 'prorate', 'invoice']
 export const subscriptionBillingPeriodUpdatedEventNameValues: ReadonlyArray<
   FlattenedDeepRequired<components>['schemas']['SubscriptionBillingPeriodUpdatedEvent']['name']
 > = ['subscription.billing_period_updated']
@@ -79234,9 +79243,6 @@ export const subscriptionUncanceledEventNameValues: ReadonlyArray<
 export const subscriptionUnitsUpdatedEventNameValues: ReadonlyArray<
   FlattenedDeepRequired<components>['schemas']['SubscriptionUnitsUpdatedEvent']['name']
 > = ['subscription.units_updated']
-export const subscriptionUpdateBillingPeriodProration_behaviorAnyOf0Values: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['SubscriptionUpdateBillingPeriod']['proration_behavior']
-> = ['invoice', 'prorate']
 export const subscriptionUpdateClearedEventNameValues: ReadonlyArray<
   FlattenedDeepRequired<components>['schemas']['SubscriptionUpdateClearedEvent']['name']
 > = ['subscription.update_cleared']

@@ -125,6 +125,15 @@ class SubscriptionProrationBehavior(StrEnum):
         }
 
 
+class SubscriptionBillingPeriodProrationBehavior(StrEnum):
+    none = "none"
+    """Don't credit or charge the days removed or added."""
+    prorate = "prorate"
+    """Credit removed days and charge added days on the next invoice."""
+    invoice = "invoice"
+    """Invoice added days immediately. Removed days are credited on the next invoice."""
+
+
 PublicSubscriptionProrationBehavior = Literal[
     SubscriptionProrationBehavior.invoice,
     SubscriptionProrationBehavior.prorate,

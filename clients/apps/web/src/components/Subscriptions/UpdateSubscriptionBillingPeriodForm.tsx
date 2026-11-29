@@ -59,7 +59,7 @@ export const UpdateSubscriptionBillingPeriodForm = ({
   const form = useForm<schemas['SubscriptionUpdateBillingPeriod']>({
     defaultValues: {
       current_billing_period_end: subscription.current_period_end || undefined,
-      proration_behavior: null,
+      proration_behavior: 'none',
     },
   })
   const { control, handleSubmit, setError } = form
@@ -152,9 +152,7 @@ export const UpdateSubscriptionBillingPeriodForm = ({
                           organization={organization}
                           labels={BILLING_PERIOD_PRORATION_LABELS}
                           value={field.value ?? 'none'}
-                          onValueChange={(value) =>
-                            field.onChange(value === 'none' ? null : value)
-                          }
+                          onValueChange={field.onChange}
                         />
                       </div>
                     </FormControl>

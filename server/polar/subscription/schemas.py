@@ -23,6 +23,7 @@ from polar.customer.schemas.customer import CustomerBase, CustomerID, ExternalCu
 from polar.discount.schemas import DiscountID, DiscountMinimal
 from polar.enums import (
     ProrationBehaviorSetting,
+    SubscriptionBillingPeriodProrationBehavior,
     SubscriptionProrationBehavior,
     SubscriptionRecurringInterval,
 )
@@ -566,22 +567,17 @@ class SubscriptionUpdateBillingPeriod(Schema):
             """
         ),
     )
-    proration_behavior: (
-        Literal[
-            SubscriptionProrationBehavior.invoice,
-            SubscriptionProrationBehavior.prorate,
-        ]
-        | None
-    ) = Field(
-        default=None,
+    proration_behavior: SubscriptionBillingPeriodProrationBehavior = Field(
+        default=SubscriptionBillingPeriodProrationBehavior.none,
         description=inspect.cleandoc(
             """
-            Prorate the price of the current period for the days removed or added. If not provided, the change isn't billed.
+            Determine how to bill the days removed from or added to the current period.
 
+            - `none`: the change isn't billed.
             - `prorate`: removed days are credited and added days are charged on the next invoice.
             - `invoice`: added days are invoiced immediately. Removed days are still credited on the next invoice.
 
-            Not applied to a subscription that is trialing or set to cancel at the end of the period.
+            Always `none` for a subscription that is trialing or set to cancel at the end of the period.
             """
         ),
     )

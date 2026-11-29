@@ -76843,6 +76843,15 @@
         ],
         "title": "Subscription"
       },
+      "SubscriptionBillingPeriodProrationBehavior": {
+        "type": "string",
+        "enum": [
+          "none",
+          "prorate",
+          "invoice"
+        ],
+        "title": "SubscriptionBillingPeriodProrationBehavior"
+      },
       "SubscriptionBillingPeriodUpdatedEvent": {
         "properties": {
           "id": {
@@ -80406,20 +80415,9 @@
             ]
           },
           "proration_behavior": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "invoice",
-                  "prorate"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Proration Behavior",
-            "description": "Prorate the price of the current period for the days removed or added. If not provided, the change isn't billed.\n\n- `prorate`: removed days are credited and added days are charged on the next invoice.\n- `invoice`: added days are invoiced immediately. Removed days are still credited on the next invoice.\n\nNot applied to a subscription that is trialing or set to cancel at the end of the period."
+            "$ref": "#/components/schemas/SubscriptionBillingPeriodProrationBehavior",
+            "description": "Determine how to bill the days removed from or added to the current period.\n\n- `none`: the change isn't billed.\n- `prorate`: removed days are credited and added days are charged on the next invoice.\n- `invoice`: added days are invoiced immediately. Removed days are still credited on the next invoice.\n\nAlways `none` for a subscription that is trialing or set to cancel at the end of the period.",
+            "default": "none"
           }
         },
         "additionalProperties": false,

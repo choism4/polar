@@ -300,7 +300,7 @@ Set `current_billing_period_end` to move the renewal date, for example to line s
 
 If the subscription is set to cancel at period end, it ends on the new date instead.
 
-By default the move isn't billed: the customer keeps what they paid for the current period, and the next invoice charges the full price on the new date. Set `proration_behavior`, or pick a **Proration behavior** in the dashboard, to bill the difference at the daily rate of a regular period. **Prorate on next invoice** (`prorate`) credits the days you remove and charges the days you add on the next invoice. **Prorate & charge now** (`invoice`) charges added days right away; removed days are still credited on the next invoice. Nothing is prorated while the subscription is trialing or set to cancel at period end.
+By default the move isn't billed: the customer keeps what they paid for the current period, and the next invoice charges the full price on the new date. That's `proration_behavior: none`, **Don't prorate** in the dashboard. The other two values bill the difference at the daily rate of a regular period. **Prorate on next invoice** (`prorate`) credits the days you remove and charges the days you add on the next invoice. **Prorate & charge now** (`invoice`) charges added days right away; removed days are still credited on the next invoice. Nothing is prorated while the subscription is trialing or set to cancel at period end.
 
 <Tabs>
   <Tab title="Dashboard">
