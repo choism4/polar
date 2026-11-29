@@ -413,7 +413,8 @@ async def create_v2027_01(
 
     Supports free products and paid products with a trial that does not require
     upfront payment setup. Paid subscriptions start with the product's configured
-    trial period. For other paid products, use the checkout flow.
+    trial period. Other paid products require a 100% discount with a forever
+    duration, passed as `discount_id`. Otherwise, use the checkout flow.
 
     Reference the customer by Polar ID or external ID. Reference the product by
     Polar ID, or by external ID together with an external customer ID.

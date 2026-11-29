@@ -333,6 +333,20 @@ SubscriptionCreateCurrency = Annotated[
 ]
 
 
+SubscriptionCreateDiscountID = Annotated[
+    UUID4 | None,
+    Version(starting_from=V2027_01),
+    Field(
+        description=(
+            "The ID of a discount to apply to the subscription. "
+            "It must be a 100% discount with a `forever` duration. "
+            "It allows to create a subscription on a paid product "
+            "without going through a checkout flow."
+        ),
+    ),
+]
+
+
 class SubscriptionCreateBase(MetadataInputMixin, Schema):
     product_id: Annotated[
         UUID4,
@@ -342,7 +356,8 @@ class SubscriptionCreateBase(MetadataInputMixin, Schema):
                 **schema,
                 "description": (
                     "The ID of the recurring product to subscribe to. "
-                    "Must be a free product or have a trial with no upfront payment setup required. "
+                    "Must be a free product, have a trial with no upfront payment setup required, "
+                    "or be combined with a 100% forever discount. "
                     "Otherwise, the customer should go through a checkout flow."
                 ),
             },
@@ -360,6 +375,7 @@ class SubscriptionCreateBase(MetadataInputMixin, Schema):
         ),
     ]
     currency: SubscriptionCreateCurrency = MISSING
+    discount_id: SubscriptionCreateDiscountID = None
 
 
 class SubscriptionCreateCustomer(SubscriptionCreateBase):
@@ -405,7 +421,8 @@ class SubscriptionCreateExternal(MetadataInputMixin, Schema):
         description=(
             "The ID of the recurring product in your system to subscribe to. "
             "Resolves to the current version of the product. "
-            "Must be a free product or have a trial with no upfront payment setup required. "
+            "Must be a free product, have a trial with no upfront payment setup required, "
+            "or be combined with a 100% forever discount. "
             "Otherwise, the customer should go through a checkout flow."
         ),
         examples=["ext_1337"],
@@ -419,6 +436,7 @@ class SubscriptionCreateExternal(MetadataInputMixin, Schema):
         ),
     )
     currency: SubscriptionCreateCurrency = MISSING
+    discount_id: SubscriptionCreateDiscountID = None
 
 
 SubscriptionCreate = SubscriptionCreateCustomer | SubscriptionCreateExternalCustomer
