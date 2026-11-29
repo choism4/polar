@@ -33,6 +33,11 @@ const isFreeProduct = (product: schemas['Product'], currency: string) => {
   return prices.length > 0 && prices.every(isFreePrice)
 }
 
+const hasCardlessTrial = (product: schemas['Product']) =>
+  product.trial_interval !== null &&
+  product.trial_interval_count !== null &&
+  !product.trial_payment_setup_required
+
 export const AddSubscriptionModal = ({
   organization,
   customer,
@@ -56,8 +61,10 @@ export const AddSubscriptionModal = ({
   const [selectedProduct, setSelectedProduct] = useState<
     schemas['Product'] | null
   >(null)
-  const needsDiscount =
+  const isPaid =
     selectedProduct !== null && !isFreeProduct(selectedProduct, currency)
+  const startsTrial = isPaid && hasCardlessTrial(selectedProduct)
+  const needsDiscount = isPaid && !startsTrial
 
   const createSubscription = useCreateSubscription()
   const form = useForm<AddSubscriptionForm>({
@@ -107,8 +114,9 @@ export const AddSubscriptionModal = ({
           paddingBottom="3xl"
         >
           <Text color="muted">
-            Subscribe this customer to a free product, or to a paid product with
-            a 100% forever discount. No confirmation email is sent.
+            Subscribe this customer to a free product, start a trial that needs
+            no payment method, or apply a 100% forever discount to a paid
+            product. No confirmation email is sent.
           </Text>
           <FormField
             control={form.control}
@@ -153,6 +161,13 @@ export const AddSubscriptionModal = ({
               </FormItem>
             )}
           />
+          {startsTrial && (
+            <Text color="muted">
+              The subscription starts with the product&apos;s{' '}
+              {selectedProduct.trial_interval_count}-
+              {selectedProduct.trial_interval} trial.
+            </Text>
+          )}
           {needsDiscount && (
             <AddSubscriptionDiscountField
               key={selectedProduct.id}
