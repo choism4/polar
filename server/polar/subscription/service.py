@@ -858,7 +858,10 @@ class SubscriptionService:
                     and any(not price.is_free for price in currency_prices)
                     and product.trial_interval is not None
                     and product.trial_interval_count is not None
-                    and not product.trial_payment_setup_required
+                    and (
+                        not product.trial_payment_setup_required
+                        or discount_id is not None
+                    )
                 )
                 if (
                     any(not price.is_free for price in currency_prices)

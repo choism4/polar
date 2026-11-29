@@ -94,7 +94,7 @@ export const AddSubscriptionDiscountField = ({
           </Box>
           <FormDescription>
             {required
-              ? 'A paid product needs a 100% discount that lasts forever. Otherwise, send the customer through a checkout.'
+              ? 'This product needs a 100% discount that lasts forever. Otherwise, send the customer through a checkout.'
               : 'Optional. A 100% forever discount keeps the subscription free once the trial ends. Without one, the customer needs a payment method by then.'}
           </FormDescription>
           <FormMessage />

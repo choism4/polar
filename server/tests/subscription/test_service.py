@@ -813,6 +813,7 @@ class TestCreate:
         assert discount.redemptions_count == 1
 
     @pytest.mark.auth
+    @pytest.mark.parametrize("trial_payment_setup_required", [False, True])
     async def test_valid_trial_with_full_forever_discount(
         self,
         save_fixture: SaveFixture,
@@ -822,10 +823,11 @@ class TestCreate:
         customer: Customer,
         organization: Organization,
         user_organization: UserOrganization,
+        trial_payment_setup_required: bool,
     ) -> None:
         product.trial_interval = TrialInterval.day
         product.trial_interval_count = 14
-        product.trial_payment_setup_required = False
+        product.trial_payment_setup_required = trial_payment_setup_required
         await save_fixture(product)
         discount = await create_discount(
             save_fixture,

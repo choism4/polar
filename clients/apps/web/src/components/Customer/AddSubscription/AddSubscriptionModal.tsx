@@ -18,7 +18,7 @@ import {
   FormMessage,
 } from '@polar-sh/ui/components/ui/form'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { AddSubscriptionDiscountField } from './AddSubscriptionDiscountField'
 
 export interface AddSubscriptionForm {
@@ -33,10 +33,8 @@ const isFreeProduct = (product: schemas['Product'], currency: string) => {
   return prices.length > 0 && prices.every(isFreePrice)
 }
 
-const hasCardlessTrial = (product: schemas['Product']) =>
-  product.trial_interval !== null &&
-  product.trial_interval_count !== null &&
-  !product.trial_payment_setup_required
+const hasTrial = (product: schemas['Product']) =>
+  product.trial_interval !== null && product.trial_interval_count !== null
 
 export const AddSubscriptionModal = ({
   organization,
@@ -63,12 +61,22 @@ export const AddSubscriptionModal = ({
   >(null)
   const isPaid =
     selectedProduct !== null && !isFreeProduct(selectedProduct, currency)
-  const startsTrial = isPaid && hasCardlessTrial(selectedProduct)
+  const discountRequired =
+    isPaid &&
+    !(
+      hasTrial(selectedProduct) && !selectedProduct.trial_payment_setup_required
+    )
 
   const createSubscription = useCreateSubscription()
   const form = useForm<AddSubscriptionForm>({
     defaultValues: { product_id: '', discount_id: '' },
   })
+
+  const discountId = useWatch({ control: form.control, name: 'discount_id' })
+  const startsTrial =
+    isPaid &&
+    hasTrial(selectedProduct) &&
+    (!discountRequired || Boolean(discountId))
 
   const onSubmit = async ({ product_id, discount_id }: AddSubscriptionForm) => {
     const { error } = await createSubscription.mutateAsync({
@@ -113,9 +121,9 @@ export const AddSubscriptionModal = ({
           paddingBottom="3xl"
         >
           <Text color="muted">
-            Subscribe this customer to a free product, start a trial that needs
-            no payment method, or apply a 100% forever discount to a paid
-            product. No confirmation email is sent.
+            Subscribe this customer to a free product, start a trial, or apply a
+            100% forever discount to a paid product. No confirmation email is
+            sent.
           </Text>
           <FormField
             control={form.control}
@@ -160,7 +168,7 @@ export const AddSubscriptionModal = ({
               </FormItem>
             )}
           />
-          {startsTrial && (
+          {startsTrial && selectedProduct && (
             <Text color="muted">
               The subscription starts with the product&apos;s{' '}
               {selectedProduct.trial_interval_count}-
@@ -173,7 +181,7 @@ export const AddSubscriptionModal = ({
               control={form.control}
               organizationId={organization.id}
               productId={selectedProduct.id}
-              required={!startsTrial}
+              required={discountRequired}
             />
           )}
           <Box justifyContent="end" columnGap="s">
