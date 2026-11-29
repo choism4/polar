@@ -63,6 +63,7 @@ const UpdateSubscriptionModal = ({
             <div className="flex h-full flex-col gap-4">
               <UpdateSubscriptionBillingPeriodForm
                 subscription={subscription}
+                organization={organization}
                 onUpdate={onUpdate}
               />
             </div>

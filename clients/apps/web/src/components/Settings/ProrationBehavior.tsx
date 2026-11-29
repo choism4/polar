@@ -22,31 +22,31 @@ export const PRORATION_BEHAVIOR_LABELS: Record<
   auto: 'Prorate upgrades, schedule downgrades',
 }
 
-export interface ProrationBehaviorProps {
+export interface ProrationBehaviorProps<T extends string> {
   organization: schemas['Organization']
-  value: ProrationBehaviorSetting
-  onValueChange: (value: ProrationBehaviorSetting) => void
+  value: T
+  onValueChange: (value: T) => void
+  labels?: Record<T, string>
   disabled?: boolean
 }
 
-export const ProrationBehavior: React.FC<ProrationBehaviorProps> = ({
+export const ProrationBehavior = <T extends string = ProrationBehaviorSetting>({
   organization,
   value,
   onValueChange,
+  labels = PRORATION_BEHAVIOR_LABELS as Record<T, string>,
   ...props
-}) => {
+}: ProrationBehaviorProps<T>) => {
   return (
     <Box flexDirection="column" rowGap="s">
       <Select
         {...props}
         value={value}
-        onValueChange={(value) =>
-          onValueChange(value as ProrationBehaviorSetting)
-        }
+        onValueChange={(value) => onValueChange(value as T)}
       >
-        <SelectTrigger>{PRORATION_BEHAVIOR_LABELS[value]}</SelectTrigger>
+        <SelectTrigger>{labels[value]}</SelectTrigger>
         <SelectContent>
-          {Object.entries(PRORATION_BEHAVIOR_LABELS)
+          {Object.entries<string>(labels)
             .filter(
               ([key]) =>
                 key !== 'reset' ||

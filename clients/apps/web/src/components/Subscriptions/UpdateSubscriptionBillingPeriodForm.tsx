@@ -8,6 +8,7 @@ import { Box } from '@polar-sh/orbit/Box'
 import DateTimePicker from '@polar-sh/ui/components/atoms/DateTimePicker'
 import {
   Form,
+  FormControl,
   FormDescription,
   FormField,
   FormItem,
@@ -16,14 +17,25 @@ import {
 } from '@polar-sh/ui/components/ui/form'
 import { useCallback, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
+import {
+  PRORATION_BEHAVIOR_LABELS,
+  ProrationBehavior,
+} from '../Settings/ProrationBehavior'
 import { toast } from '../Toast/use-toast'
 import { subscriptionUpdateValidationDiscriminators } from './utils'
 
+const BILLING_PERIOD_PRORATION_LABELS = {
+  none: "Don't prorate",
+  prorate: PRORATION_BEHAVIOR_LABELS.prorate,
+}
+
 export const UpdateSubscriptionBillingPeriodForm = ({
   subscription,
+  organization,
   onUpdate,
 }: {
   subscription: schemas['Subscription']
+  organization: schemas['Organization']
   onUpdate?: () => void
 }) => {
   const updateSubscription = useUpdateSubscription(subscription.id)
@@ -38,6 +50,7 @@ export const UpdateSubscriptionBillingPeriodForm = ({
   const form = useForm<schemas['SubscriptionUpdateBillingPeriod']>({
     defaultValues: {
       current_billing_period_end: subscription.current_period_end || undefined,
+      prorate: false,
     },
   })
   const { control, handleSubmit, setError } = form
@@ -76,9 +89,9 @@ export const UpdateSubscriptionBillingPeriodForm = ({
   return (
     <Box flexDirection="column" rowGap="l">
       <p className="dark:text-polar-500 text-sm text-gray-500">
-        Extend the current billing period by setting a new end date in the
-        future. This is useful for providing additional free subscription time
-        to a customer.
+        Move the end of the current billing period to a new date in the future.
+        Without proration, a later date gives the customer additional free
+        subscription time.
       </p>
 
       <Form {...form}>
@@ -90,7 +103,7 @@ export const UpdateSubscriptionBillingPeriodForm = ({
               required: 'Please select a billing period end date',
               validate: (value) =>
                 value !== subscription.current_period_end ||
-                'Select a new end date to extend the billing period.',
+                'Select a new end date for the billing period.',
             }}
             render={({ field }) => {
               return (
@@ -115,6 +128,37 @@ export const UpdateSubscriptionBillingPeriodForm = ({
               )
             }}
           />
+
+          {subscription.status !== 'trialing' &&
+            !subscription.cancel_at_period_end && (
+              <FormField
+                control={control}
+                name="prorate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Proration behavior</FormLabel>
+                    <FormControl>
+                      <div>
+                        <ProrationBehavior
+                          organization={organization}
+                          labels={BILLING_PERIOD_PRORATION_LABELS}
+                          value={field.value ? 'prorate' : 'none'}
+                          onValueChange={(value) =>
+                            field.onChange(value === 'prorate')
+                          }
+                        />
+                      </div>
+                    </FormControl>
+                    <FormDescription>
+                      {field.value
+                        ? 'Removed days are credited and added days are charged on the next invoice.'
+                        : 'The customer is not credited or charged for the change.'}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
           <Button
             type="submit"
