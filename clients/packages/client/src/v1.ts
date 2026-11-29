@@ -42159,13 +42159,15 @@ export interface components {
        */
       current_billing_period_end: string
       /**
-       * Prorate
-       * @description Prorate the price of the current period for the days removed or added. Removed days are credited and added days are charged on the next invoice.
+       * Proration Behavior
+       * @description Prorate the price of the current period for the days removed or added. If not provided, the change isn't billed.
+       *
+       *     - `prorate`: removed days are credited and added days are charged on the next invoice.
+       *     - `invoice`: added days are invoiced immediately. Removed days are still credited on the next invoice.
        *
        *     Not applied to a subscription that is trialing or set to cancel at the end of the period.
-       * @default false
        */
-      prorate: boolean
+      proration_behavior?: ('invoice' | 'prorate') | null
     }
     /** SubscriptionUpdateClear */
     SubscriptionUpdateClear: {
@@ -79232,6 +79234,9 @@ export const subscriptionUncanceledEventNameValues: ReadonlyArray<
 export const subscriptionUnitsUpdatedEventNameValues: ReadonlyArray<
   FlattenedDeepRequired<components>['schemas']['SubscriptionUnitsUpdatedEvent']['name']
 > = ['subscription.units_updated']
+export const subscriptionUpdateBillingPeriodProration_behaviorAnyOf0Values: ReadonlyArray<
+  FlattenedDeepRequired<components>['schemas']['SubscriptionUpdateBillingPeriod']['proration_behavior']
+> = ['invoice', 'prorate']
 export const subscriptionUpdateClearedEventNameValues: ReadonlyArray<
   FlattenedDeepRequired<components>['schemas']['SubscriptionUpdateClearedEvent']['name']
 > = ['subscription.update_cleared']

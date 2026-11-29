@@ -566,11 +566,20 @@ class SubscriptionUpdateBillingPeriod(Schema):
             """
         ),
     )
-    prorate: bool = Field(
-        default=False,
+    proration_behavior: (
+        Literal[
+            SubscriptionProrationBehavior.invoice,
+            SubscriptionProrationBehavior.prorate,
+        ]
+        | None
+    ) = Field(
+        default=None,
         description=inspect.cleandoc(
             """
-            Prorate the price of the current period for the days removed or added. Removed days are credited and added days are charged on the next invoice.
+            Prorate the price of the current period for the days removed or added. If not provided, the change isn't billed.
+
+            - `prorate`: removed days are credited and added days are charged on the next invoice.
+            - `invoice`: added days are invoiced immediately. Removed days are still credited on the next invoice.
 
             Not applied to a subscription that is trialing or set to cancel at the end of the period.
             """

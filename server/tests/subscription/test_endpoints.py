@@ -1970,7 +1970,7 @@ class TestSubscriptionUpdateBillingPeriod:
             f"/v1/subscriptions/{subscription.id}",
             json={
                 "current_billing_period_end": new_period_end.isoformat(),
-                "prorate": True,
+                "proration_behavior": "prorate",
             },
         )
 

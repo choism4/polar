@@ -12491,7 +12491,7 @@ class TestUpdateBillingPeriod:
                 ctx,
                 subscription,
                 new_period_end=new_period_end,
-                prorate=True,
+                proration_behavior=SubscriptionProrationBehavior.prorate,
             )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)
@@ -12543,7 +12543,7 @@ class TestUpdateBillingPeriod:
                 ctx,
                 subscription,
                 new_period_end=new_period_end,
-                prorate=True,
+                proration_behavior=SubscriptionProrationBehavior.prorate,
             )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)
@@ -12585,7 +12585,7 @@ class TestUpdateBillingPeriod:
                     ctx,
                     subscription,
                     new_period_end=new_period_end,
-                    prorate=True,
+                    proration_behavior=SubscriptionProrationBehavior.prorate,
                 )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)
@@ -12633,7 +12633,7 @@ class TestUpdateBillingPeriod:
                 ctx,
                 subscription,
                 new_period_end=datetime(2026, 4, 1, tzinfo=UTC),
-                prorate=True,
+                proration_behavior=SubscriptionProrationBehavior.prorate,
             )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)
@@ -12644,6 +12644,55 @@ class TestUpdateBillingPeriod:
         assert billing_entries[0].amount == round(
             price.price_amount * Decimal("0.5") * Decimal(16) / Decimal(31)
         )
+
+    @pytest.mark.parametrize(
+        ("shift", "direction", "invoiced"),
+        [
+            (timedelta(days=10), BillingEntryDirection.debit, True),
+            (timedelta(days=-10), BillingEntryDirection.credit, False),
+        ],
+    )
+    @time_machine.travel("2026-03-17T12:00:00Z", tick=False)
+    async def test_invoice_only_charges_added_days_now(
+        self,
+        shift: timedelta,
+        direction: BillingEntryDirection,
+        invoiced: bool,
+        mocker: MockerFixture,
+        session: AsyncSession,
+        save_fixture: SaveFixture,
+        product: Product,
+        customer: Customer,
+    ) -> None:
+        create_order_mock = mocker.patch.object(
+            subscription_service, "_create_subscription_update_order", new=AsyncMock()
+        )
+        old_period_end = datetime(2026, 4, 17, tzinfo=UTC)
+        subscription = await create_active_subscription(
+            save_fixture,
+            product=product,
+            customer=customer,
+            current_period_start=datetime(2026, 3, 17, tzinfo=UTC),
+            current_period_end=old_period_end,
+        )
+
+        async with SubscriptionUpdateContext(
+            session, subscription, subscription_service
+        ) as ctx:
+            await subscription_service.update_currrent_billing_period_end(
+                session,
+                ctx,
+                subscription,
+                new_period_end=old_period_end + shift,
+                proration_behavior=SubscriptionProrationBehavior.invoice,
+            )
+
+        billing_entry_repository = BillingEntryRepository.from_session(session)
+        billing_entries = await billing_entry_repository.get_pending_by_subscription(
+            subscription.id
+        )
+        assert [entry.direction for entry in billing_entries] == [direction]
+        assert create_order_mock.await_count == (1 if invoiced else 0)
 
     async def test_no_proration_by_default(
         self,
@@ -12691,7 +12740,7 @@ class TestUpdateBillingPeriod:
                 ctx,
                 subscription,
                 new_period_end=subscription.current_period_end + timedelta(days=7),
-                prorate=True,
+                proration_behavior=SubscriptionProrationBehavior.prorate,
             )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)
@@ -12719,7 +12768,7 @@ class TestUpdateBillingPeriod:
                 ctx,
                 subscription,
                 new_period_end=subscription.current_period_end + timedelta(days=7),
-                prorate=True,
+                proration_behavior=SubscriptionProrationBehavior.prorate,
             )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)

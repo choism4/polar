@@ -27,6 +27,15 @@ import { subscriptionUpdateValidationDiscriminators } from './utils'
 const BILLING_PERIOD_PRORATION_LABELS = {
   none: "Don't prorate",
   prorate: PRORATION_BEHAVIOR_LABELS.prorate,
+  invoice: PRORATION_BEHAVIOR_LABELS.invoice,
+}
+
+const BILLING_PERIOD_PRORATION_DESCRIPTIONS = {
+  none: 'The customer is not credited or charged for the change.',
+  prorate:
+    'Removed days are credited and added days are charged on the next invoice.',
+  invoice:
+    'Added days are charged now. Removed days are credited on the next invoice.',
 }
 
 export const UpdateSubscriptionBillingPeriodForm = ({
@@ -50,7 +59,7 @@ export const UpdateSubscriptionBillingPeriodForm = ({
   const form = useForm<schemas['SubscriptionUpdateBillingPeriod']>({
     defaultValues: {
       current_billing_period_end: subscription.current_period_end || undefined,
-      prorate: false,
+      proration_behavior: null,
     },
   })
   const { control, handleSubmit, setError } = form
@@ -133,7 +142,7 @@ export const UpdateSubscriptionBillingPeriodForm = ({
             !subscription.cancel_at_period_end && (
               <FormField
                 control={control}
-                name="prorate"
+                name="proration_behavior"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Proration behavior</FormLabel>
@@ -142,17 +151,19 @@ export const UpdateSubscriptionBillingPeriodForm = ({
                         <ProrationBehavior
                           organization={organization}
                           labels={BILLING_PERIOD_PRORATION_LABELS}
-                          value={field.value ? 'prorate' : 'none'}
+                          value={field.value ?? 'none'}
                           onValueChange={(value) =>
-                            field.onChange(value === 'prorate')
+                            field.onChange(value === 'none' ? null : value)
                           }
                         />
                       </div>
                     </FormControl>
                     <FormDescription>
-                      {field.value
-                        ? 'Removed days are credited and added days are charged on the next invoice.'
-                        : 'The customer is not credited or charged for the change.'}
+                      {
+                        BILLING_PERIOD_PRORATION_DESCRIPTIONS[
+                          field.value ?? 'none'
+                        ]
+                      }
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
