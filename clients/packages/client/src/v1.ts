@@ -39928,11 +39928,6 @@ export interface components {
       generations: components['schemas']['SubscriptionBillingIntervalGeneration'][]
     }
     /**
-     * SubscriptionBillingPeriodProrationBehavior
-     * @enum {string}
-     */
-    SubscriptionBillingPeriodProrationBehavior: 'none' | 'prorate' | 'invoice'
-    /**
      * SubscriptionBillingPeriodUpdatedEvent
      * @description An event created by Polar when a subscription billing period is updated.
      */
@@ -42164,6 +42159,7 @@ export interface components {
        */
       current_billing_period_end: string
       /**
+       * Proration Behavior
        * @description Determine how to bill the days removed from or added to the current period.
        *
        *     - `none`: the change isn't billed.
@@ -42172,8 +42168,9 @@ export interface components {
        *
        *     Always `none` for a subscription that is trialing or set to cancel at the end of the period.
        * @default none
+       * @enum {string}
        */
-      proration_behavior: components['schemas']['SubscriptionBillingPeriodProrationBehavior']
+      proration_behavior: 'none' | 'prorate' | 'invoice'
     }
     /** SubscriptionUpdateClear */
     SubscriptionUpdateClear: {
@@ -79131,9 +79128,6 @@ export const stripeAccountCountryValues: ReadonlyArray<
 export const subTypeValues: ReadonlyArray<
   FlattenedDeepRequired<components>['schemas']['SubType']
 > = ['user', 'organization']
-export const subscriptionBillingPeriodProrationBehaviorValues: ReadonlyArray<
-  FlattenedDeepRequired<components>['schemas']['SubscriptionBillingPeriodProrationBehavior']
-> = ['none', 'prorate', 'invoice']
 export const subscriptionBillingPeriodUpdatedEventNameValues: ReadonlyArray<
   FlattenedDeepRequired<components>['schemas']['SubscriptionBillingPeriodUpdatedEvent']['name']
 > = ['subscription.billing_period_updated']
@@ -79243,6 +79237,9 @@ export const subscriptionUncanceledEventNameValues: ReadonlyArray<
 export const subscriptionUnitsUpdatedEventNameValues: ReadonlyArray<
   FlattenedDeepRequired<components>['schemas']['SubscriptionUnitsUpdatedEvent']['name']
 > = ['subscription.units_updated']
+export const subscriptionUpdateBillingPeriodProration_behaviorValues: ReadonlyArray<
+  FlattenedDeepRequired<components>['schemas']['SubscriptionUpdateBillingPeriod']['proration_behavior']
+> = ['none', 'prorate', 'invoice']
 export const subscriptionUpdateClearedEventNameValues: ReadonlyArray<
   FlattenedDeepRequired<components>['schemas']['SubscriptionUpdateClearedEvent']['name']
 > = ['subscription.update_cleared']

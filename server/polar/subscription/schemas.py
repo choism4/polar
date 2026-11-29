@@ -568,7 +568,7 @@ class SubscriptionUpdateBillingPeriod(Schema):
         ),
     )
     proration_behavior: SubscriptionBillingPeriodProrationBehavior = Field(
-        default=SubscriptionBillingPeriodProrationBehavior.none,
+        default="none",
         description=inspect.cleandoc(
             """
             Determine how to bill the days removed from or added to the current period.

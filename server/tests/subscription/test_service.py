@@ -25,7 +25,6 @@ from polar.email.schemas import (
 from polar.enums import (
     PaymentMode,
     PaymentProcessor,
-    SubscriptionBillingPeriodProrationBehavior,
     SubscriptionProrationBehavior,
     SubscriptionRecurringInterval,
     TaxBehavior,
@@ -12492,7 +12491,7 @@ class TestUpdateBillingPeriod:
                 ctx,
                 subscription,
                 new_period_end=new_period_end,
-                proration_behavior=SubscriptionBillingPeriodProrationBehavior.prorate,
+                proration_behavior=SubscriptionProrationBehavior.prorate,
             )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)
@@ -12544,7 +12543,7 @@ class TestUpdateBillingPeriod:
                 ctx,
                 subscription,
                 new_period_end=new_period_end,
-                proration_behavior=SubscriptionBillingPeriodProrationBehavior.prorate,
+                proration_behavior=SubscriptionProrationBehavior.prorate,
             )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)
@@ -12586,7 +12585,7 @@ class TestUpdateBillingPeriod:
                     ctx,
                     subscription,
                     new_period_end=new_period_end,
-                    proration_behavior=SubscriptionBillingPeriodProrationBehavior.prorate,
+                    proration_behavior=SubscriptionProrationBehavior.prorate,
                 )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)
@@ -12634,7 +12633,7 @@ class TestUpdateBillingPeriod:
                 ctx,
                 subscription,
                 new_period_end=datetime(2026, 4, 1, tzinfo=UTC),
-                proration_behavior=SubscriptionBillingPeriodProrationBehavior.prorate,
+                proration_behavior=SubscriptionProrationBehavior.prorate,
             )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)
@@ -12685,7 +12684,7 @@ class TestUpdateBillingPeriod:
                 ctx,
                 subscription,
                 new_period_end=old_period_end + shift,
-                proration_behavior=SubscriptionBillingPeriodProrationBehavior.invoice,
+                proration_behavior=SubscriptionProrationBehavior.invoice,
             )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)
@@ -12741,7 +12740,7 @@ class TestUpdateBillingPeriod:
                 ctx,
                 subscription,
                 new_period_end=subscription.current_period_end + timedelta(days=7),
-                proration_behavior=SubscriptionBillingPeriodProrationBehavior.prorate,
+                proration_behavior=SubscriptionProrationBehavior.prorate,
             )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)
@@ -12769,7 +12768,7 @@ class TestUpdateBillingPeriod:
                 ctx,
                 subscription,
                 new_period_end=subscription.current_period_end + timedelta(days=7),
-                proration_behavior=SubscriptionBillingPeriodProrationBehavior.prorate,
+                proration_behavior=SubscriptionProrationBehavior.prorate,
             )
 
         billing_entry_repository = BillingEntryRepository.from_session(session)

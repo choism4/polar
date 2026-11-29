@@ -3065,9 +3065,7 @@ class SubscriptionService:
         subscription: Subscription,
         *,
         new_period_end: datetime,
-        proration_behavior: SubscriptionBillingPeriodProrationBehavior = (
-            SubscriptionBillingPeriodProrationBehavior.none
-        ),
+        proration_behavior: SubscriptionBillingPeriodProrationBehavior = "none",
     ) -> Subscription:
         if subscription.revoked:
             raise AlreadyCanceledSubscription(subscription)
@@ -3083,7 +3081,7 @@ class SubscriptionService:
             generate_billing_period_proration_billing_entries(
                 subscription, new_period_end=new_period_end
             )
-            if proration_behavior != SubscriptionBillingPeriodProrationBehavior.none
+            if proration_behavior != "none"
             and not subscription.trialing
             and not subscription.cancel_at_period_end
             else []
@@ -3116,12 +3114,8 @@ class SubscriptionService:
             session.add(entry)
 
         # Only added days are invoiced now: a credit waits for the next invoice.
-        if (
-            proration_behavior == SubscriptionBillingPeriodProrationBehavior.invoice
-            and any(
-                entry.direction == BillingEntryDirection.debit
-                for entry in billing_entries
-            )
+        if proration_behavior == SubscriptionProrationBehavior.invoice and any(
+            entry.direction == BillingEntryDirection.debit for entry in billing_entries
         ):
             ctx.set_billing_effect("invoice")
 
