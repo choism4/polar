@@ -791,9 +791,11 @@ class SubscriptionService:
         *,
         created_at: datetime | None = None,
         allow_trial: bool = True,
+        allow_discount: bool = True,
     ) -> Subscription:
         errors: list[ValidationError] = []
         is_trial = False
+        discount_id = subscription_create.discount_id if allow_discount else None
 
         product_loc: str
         product_input: uuid.UUID | str
@@ -853,7 +855,7 @@ class SubscriptionService:
             else:
                 is_trial = (
                     allow_trial
-                    and subscription_create.discount_id is None
+                    and discount_id is None
                     and any(not price.is_free for price in currency_prices)
                     and product.trial_interval is not None
                     and product.trial_interval_count is not None
@@ -862,7 +864,7 @@ class SubscriptionService:
                 if (
                     any(not price.is_free for price in currency_prices)
                     and not is_trial
-                    and subscription_create.discount_id is None
+                    and discount_id is None
                 ):
                     errors.append(
                         {
@@ -938,10 +940,10 @@ class SubscriptionService:
         currency_prices = PriceSet.from_product(product, currency)
 
         discount: Discount | None = None
-        if subscription_create.discount_id is not None:
+        if discount_id is not None:
             discount = await self._get_full_forever_discount(
                 session,
-                subscription_create.discount_id,
+                discount_id,
                 product=product,
                 currency=currency,
             )

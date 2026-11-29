@@ -385,7 +385,11 @@ async def create(
     No initial order will be created and no confirmation email will be sent.
     """
     return await subscription_service.create(
-        session, subscription_create, auth_subject, allow_trial=False
+        session,
+        subscription_create,
+        auth_subject,
+        allow_trial=False,
+        allow_discount=False,
     )
 
 
