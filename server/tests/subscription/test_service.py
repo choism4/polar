@@ -786,10 +786,6 @@ class TestCreate:
         organization: Organization,
         user_organization: UserOrganization,
     ) -> None:
-        product.trial_interval = TrialInterval.day
-        product.trial_interval_count = 14
-        product.trial_payment_setup_required = False
-        await save_fixture(product)
         discount = await create_discount(
             save_fixture,
             type=DiscountType.percentage,
@@ -815,6 +811,45 @@ class TestCreate:
         assert subscription.amount == 0
         await session.refresh(discount, {"redemptions_count"})
         assert discount.redemptions_count == 1
+
+    @pytest.mark.auth
+    async def test_valid_trial_with_full_forever_discount(
+        self,
+        save_fixture: SaveFixture,
+        session: AsyncSession,
+        auth_subject: AuthSubject[User],
+        product: Product,
+        customer: Customer,
+        organization: Organization,
+        user_organization: UserOrganization,
+    ) -> None:
+        product.trial_interval = TrialInterval.day
+        product.trial_interval_count = 14
+        product.trial_payment_setup_required = False
+        await save_fixture(product)
+        discount = await create_discount(
+            save_fixture,
+            type=DiscountType.percentage,
+            basis_points=10_000,
+            duration=DiscountDuration.forever,
+            organization=organization,
+        )
+
+        subscription = await subscription_service.create(
+            session,
+            SubscriptionCreateCustomer(
+                product_id=product.id,
+                customer_id=customer.id,
+                discount_id=discount.id,
+            ),
+            auth_subject,
+        )
+
+        assert subscription.status == SubscriptionStatus.trialing
+        assert subscription.trial_end == subscription.current_period_end
+        assert subscription.discount == discount
+        assert subscription.discount_applied_at is None
+        assert subscription_service.should_expire_trial(subscription) is False
 
     @pytest.mark.auth
     @pytest.mark.parametrize(

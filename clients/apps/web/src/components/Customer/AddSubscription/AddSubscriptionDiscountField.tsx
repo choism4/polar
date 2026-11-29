@@ -3,6 +3,9 @@
 import { isDiscountApplicableToProduct } from '@/components/Subscriptions/utils'
 import { useDiscounts } from '@/hooks/queries'
 import { schemas } from '@polar-sh/client'
+import { Button } from '@polar-sh/orbit'
+import { Box } from '@polar-sh/orbit/Box'
+import { X as XIcon } from '@polar-sh/orbit/icons'
 import { Combobox } from '@polar-sh/ui/components/atoms/Combobox'
 import {
   FormDescription,
@@ -24,10 +27,12 @@ export const AddSubscriptionDiscountField = ({
   control,
   organizationId,
   productId,
+  required,
 }: {
   control: Control<AddSubscriptionForm>
   organizationId: string
   productId: string
+  required: boolean
 }) => {
   const [query, setQuery] = useState('')
   const { data: discounts, isLoading } = useDiscounts(organizationId, {
@@ -48,35 +53,49 @@ export const AddSubscriptionDiscountField = ({
     <FormField
       control={control}
       name="discount_id"
-      rules={{ required: 'Select a discount' }}
+      rules={{ required: required && 'Select a discount' }}
       render={({ field }) => (
         <FormItem>
           <FormLabel>Discount</FormLabel>
-          <Combobox
-            items={eligibleDiscounts}
-            value={field.value || null}
-            selectedItem={
-              selectedDiscount?.id === field.value ? selectedDiscount : null
-            }
-            onChange={(value) => {
-              if (value === null) return
-              setSelectedDiscount(
-                eligibleDiscounts.find(({ id }) => id === value) ?? null,
-              )
-              field.onChange(value)
-            }}
-            onQueryChange={setQuery}
-            getItemValue={(discount) => discount.id}
-            getItemLabel={(discount) => discount.name}
-            isLoading={isLoading}
-            placeholder="Select a discount"
-            searchPlaceholder="Search discounts…"
-            emptyLabel="No 100% forever discount applies to this product"
-            className="w-full"
-          />
+          <Box alignItems="center" columnGap="s">
+            <Combobox
+              items={eligibleDiscounts}
+              value={field.value || null}
+              selectedItem={
+                selectedDiscount?.id === field.value ? selectedDiscount : null
+              }
+              onChange={(value) => {
+                if (value === null) return
+                setSelectedDiscount(
+                  eligibleDiscounts.find(({ id }) => id === value) ?? null,
+                )
+                field.onChange(value)
+              }}
+              onQueryChange={setQuery}
+              getItemValue={(discount) => discount.id}
+              getItemLabel={(discount) => discount.name}
+              isLoading={isLoading}
+              placeholder="Select a discount"
+              searchPlaceholder="Search discounts…"
+              emptyLabel="No 100% forever discount applies to this product"
+              className="flex-1"
+            />
+            {!required && field.value && (
+              <Button
+                size="icon"
+                variant="ghost"
+                type="button"
+                aria-label="Remove discount"
+                onClick={() => field.onChange('')}
+              >
+                <XIcon className="h-4 w-4" />
+              </Button>
+            )}
+          </Box>
           <FormDescription>
-            A paid product needs a 100% discount that lasts forever. Otherwise,
-            send the customer through a checkout.
+            {required
+              ? 'A paid product needs a 100% discount that lasts forever. Otherwise, send the customer through a checkout.'
+              : 'Optional. A 100% forever discount keeps the subscription free once the trial ends. Without one, the customer needs a payment method by then.'}
           </FormDescription>
           <FormMessage />
         </FormItem>

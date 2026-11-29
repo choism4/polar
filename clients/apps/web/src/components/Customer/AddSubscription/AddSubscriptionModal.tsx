@@ -64,7 +64,6 @@ export const AddSubscriptionModal = ({
   const isPaid =
     selectedProduct !== null && !isFreeProduct(selectedProduct, currency)
   const startsTrial = isPaid && hasCardlessTrial(selectedProduct)
-  const needsDiscount = isPaid && !startsTrial
 
   const createSubscription = useCreateSubscription()
   const form = useForm<AddSubscriptionForm>({
@@ -75,7 +74,7 @@ export const AddSubscriptionModal = ({
     const { error } = await createSubscription.mutateAsync({
       customer_id: customer.id,
       product_id,
-      ...(needsDiscount ? { discount_id } : {}),
+      ...(isPaid && discount_id ? { discount_id } : {}),
     })
 
     if (error) {
@@ -168,12 +167,13 @@ export const AddSubscriptionModal = ({
               {selectedProduct.trial_interval} trial.
             </Text>
           )}
-          {needsDiscount && (
+          {isPaid && (
             <AddSubscriptionDiscountField
               key={selectedProduct.id}
               control={form.control}
               organizationId={organization.id}
               productId={selectedProduct.id}
+              required={!startsTrial}
             />
           )}
           <Box justifyContent="end" columnGap="s">

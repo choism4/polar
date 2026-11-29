@@ -855,7 +855,6 @@ class SubscriptionService:
             else:
                 is_trial = (
                     allow_trial
-                    and discount_id is None
                     and any(not price.is_free for price in currency_prices)
                     and product.trial_interval is not None
                     and product.trial_interval_count is not None
@@ -1017,7 +1016,7 @@ class SubscriptionService:
             pending_update=None,
             discount=discount,
         )
-        if discount is not None:
+        if discount is not None and not is_trial:
             subscription.discount_applied_at = current_period_start
         subscription.initialize_meter_period(None if is_trial else current_period_start)
         if created_at is not None:

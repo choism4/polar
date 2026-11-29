@@ -1791,7 +1791,8 @@ export interface paths {
      *
      *     Supports free products and paid products with a trial that does not require
      *     upfront payment setup. Paid subscriptions start with the product's configured
-     *     trial period. For other paid products, use the checkout flow.
+     *     trial period. Other paid products require a 100% discount with a forever
+     *     duration, passed as `discount_id`. Otherwise, use the checkout flow.
      *
      *     Reference the customer by Polar ID or external ID. Reference the product by
      *     Polar ID, or by external ID together with an external customer ID.
@@ -40483,7 +40484,7 @@ export interface components {
       currency?: components['schemas']['PresentmentCurrency']
       /**
        * Discount Id
-       * @description The ID of a discount to apply to the subscription. It must be a 100% discount with a `forever` duration. It allows to create a subscription on a paid product without going through a checkout flow.
+       * @description The ID of a discount to apply to the subscription. It must be a 100% discount with a `forever` duration. It allows to create a subscription on a paid product without going through a checkout flow. If the product has a trial with no upfront payment setup required, the trial runs first and the discount applies afterwards.
        */
       discount_id?: string | null
       /**
@@ -40537,7 +40538,7 @@ export interface components {
       currency?: components['schemas']['PresentmentCurrency']
       /**
        * Discount Id
-       * @description The ID of a discount to apply to the subscription. It must be a 100% discount with a `forever` duration. It allows to create a subscription on a paid product without going through a checkout flow.
+       * @description The ID of a discount to apply to the subscription. It must be a 100% discount with a `forever` duration. It allows to create a subscription on a paid product without going through a checkout flow. If the product has a trial with no upfront payment setup required, the trial runs first and the discount applies afterwards.
        */
       discount_id?: string | null
     }
@@ -40574,7 +40575,7 @@ export interface components {
       currency?: components['schemas']['PresentmentCurrency']
       /**
        * Discount Id
-       * @description The ID of a discount to apply to the subscription. It must be a 100% discount with a `forever` duration. It allows to create a subscription on a paid product without going through a checkout flow.
+       * @description The ID of a discount to apply to the subscription. It must be a 100% discount with a `forever` duration. It allows to create a subscription on a paid product without going through a checkout flow. If the product has a trial with no upfront payment setup required, the trial runs first and the discount applies afterwards.
        */
       discount_id?: string | null
       /**

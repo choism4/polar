@@ -341,7 +341,9 @@ SubscriptionCreateDiscountID = Annotated[
             "The ID of a discount to apply to the subscription. "
             "It must be a 100% discount with a `forever` duration. "
             "It allows to create a subscription on a paid product "
-            "without going through a checkout flow."
+            "without going through a checkout flow. "
+            "If the product has a trial with no upfront payment setup required, "
+            "the trial runs first and the discount applies afterwards."
         ),
     ),
 ]
