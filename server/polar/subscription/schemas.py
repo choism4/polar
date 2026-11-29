@@ -567,7 +567,9 @@ class SubscriptionUpdateBillingPeriod(Schema):
             """
         ),
     )
-    proration_behavior: SubscriptionBillingPeriodProrationBehavior = Field(
+    proration_behavior: Annotated[
+        SubscriptionBillingPeriodProrationBehavior, Version(starting_from=V2027_01)
+    ] = Field(
         default="none",
         description=inspect.cleandoc(
             """
