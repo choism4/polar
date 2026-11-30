@@ -154,7 +154,7 @@ export const PaymentMethodEmbed = ({
 
   if (mode === 'inline') {
     return (
-      <div className={colorScheme} data-polar-embed-theme={colorScheme}>
+      <div className={`${colorScheme} px-1`} data-polar-embed-theme={colorScheme}>
         {form}
       </div>
     )
